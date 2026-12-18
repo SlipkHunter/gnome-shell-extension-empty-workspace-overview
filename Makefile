@@ -1,5 +1,5 @@
-BUNDLE_PATH = "overview-when-empty@slipkhunter.github.io.zip"
-EXTENSION_DIR = "overview-when-empty@slipkhunter.github.io"
+BUNDLE_PATH = "empty-workspace-overview@slipkhunter.github.io.zip"
+EXTENSION_DIR = "empty-workspace-overview@slipkhunter.github.io"
 
 all: build install clean
 

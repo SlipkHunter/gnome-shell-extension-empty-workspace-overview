@@ -4,7 +4,7 @@ import Adw from 'gi://Adw';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 
-export default class OverviewWhenEmptyPreferences extends ExtensionPreferences {
+export default class EmptyWorkspaceOverviewPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const page = new Adw.PreferencesPage({
             title: _('Settings'),

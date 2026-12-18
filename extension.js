@@ -1,7 +1,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-export default class OverviewWhenEmptyExtension extends Extension {
+export default class EmptyWorkspaceOverviewExtension extends Extension {
     // did we activate the overview?
     _active = false;
     _signalIds = [];
