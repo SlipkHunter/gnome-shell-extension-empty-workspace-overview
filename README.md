@@ -1,6 +1,8 @@
 # Empty Workspace Overview
 Shows the Activities overview when the active workspace has no windows.
 
+This is a fork of [Overview When Empty](https://github.com/rliang/gnome-shell-extension-overview-when-empty) by [rliang](https://github.com/rliang), updated for current GNOME Shell versions.
+
 Supports GNOME Shell 45–48.
 
 ## Installation

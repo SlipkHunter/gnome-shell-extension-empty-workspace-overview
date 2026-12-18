@@ -1,7 +1,7 @@
 {
   "version": 3,
   "name": "Empty Workspace Overview",
-  "description": "Shows the Activities overview when the active workspace has no windows",
+  "description": "Fork of Overview When Empty by rliang. Shows the Activities overview when the active workspace has no windows",
   "uuid": "empty-workspace-overview@slipkhunter.github.io",
   "url": "https://github.com/SlipkHunter/gnome-shell-extension-empty-workspace-overview",
   "shell-version": ["45", "46", "47", "48"],
