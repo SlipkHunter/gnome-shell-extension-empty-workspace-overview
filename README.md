@@ -6,14 +6,19 @@ This is a fork of [Overview When Empty](https://github.com/rliang/gnome-shell-ex
 Supports GNOME Shell 45–48.
 
 ## Installation
-Download the zip from the [latest release](https://github.com/SlipkHunter/gnome-shell-extension-empty-workspace-overview/releases/latest), then install and enable it:
+Download the zip from the [latest release](https://github.com/SlipkHunter/gnome-shell-extension-empty-workspace-overview/releases/latest) and install it:
 
 ```sh
 gnome-extensions install --force empty-workspace-overview@slipkhunter.github.io.zip
+```
+
+Then log out and back in, so GNOME Shell picks up the new extension. After logging back in, enable it:
+
+```sh
 gnome-extensions enable empty-workspace-overview@slipkhunter.github.io
 ```
 
-If the extension does not show up right away, log out and back in.
+The enable command only works after logging back in; before that, GNOME Shell does not know the extension yet.
 
 ## From source
 ```sh
