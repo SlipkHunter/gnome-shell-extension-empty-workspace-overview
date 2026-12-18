@@ -3,6 +3,8 @@
   <schema id="org.gnome.shell.extensions.empty-workspace-overview" path="/org/gnome/shell/extensions/empty-workspace-overview/">
     <key name="show-overview-after-hibernation" type="b">
       <default>true</default>
+      <summary>Show overview after hibernation</summary>
+      <description>Whether to show the Activities overview when the extension is enabled after hibernation, if the active workspace has no windows.</description>
     </key>
   </schema>
 </schemalist>

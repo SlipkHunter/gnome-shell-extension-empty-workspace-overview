@@ -1,3 +1,5 @@
+import GLib from 'gi://GLib';
+
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -5,10 +7,11 @@ export default class EmptyWorkspaceOverviewExtension extends Extension {
     // did we activate the overview?
     _active = false;
     _signalIds = [];
+    _timeoutIds = new Set();
 
     enable() {
         if (this.getSettings().get_boolean("show-overview-after-hibernation")) {
-            this.showOverviewAfterHibernation()
+            this.showOverviewAfterHibernation();
         }
 
         this._signalIds[0] = global.workspace_manager.connect('workspace-switched', () => this.check_workspace_switched());
@@ -20,6 +23,22 @@ export default class EmptyWorkspaceOverviewExtension extends Extension {
         global.workspace_manager.disconnect(this._signalIds[0]);
         global.window_manager.disconnect(this._signalIds[1]);
         global.display.disconnect(this._signalIds[2]);
+        this._signalIds = [];
+
+        for (const id of this._timeoutIds)
+            GLib.Source.remove(id);
+        this._timeoutIds.clear();
+
+        this._active = false;
+    }
+
+    _addTimeout(delay, callback) {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            this._timeoutIds.delete(id);
+            callback();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timeoutIds.add(id);
     }
 
     hasWindowsActive() {
@@ -28,13 +47,13 @@ export default class EmptyWorkspaceOverviewExtension extends Extension {
 
     showOverviewAfterHibernation() {
         if (!Main.layoutManager._startingUp) {
-            setTimeout(() => { this.showOverview(); }, 100);
+            this._addTimeout(100, () => this.showOverview());
         }
     }
 
     check_workspace_switched() {
         // when switching too fast it causes crash in animations
-        setTimeout(() => {
+        this._addTimeout(50, () => {
             if (!this.hasWindowsActive()) {
                 // workspace empty
                 if (!Main.overview.visible) {
@@ -48,7 +67,7 @@ export default class EmptyWorkspaceOverviewExtension extends Extension {
                     Main.overview.hide();
                 }
             }
-        }, 50);
+        });
     }
 
     /**
