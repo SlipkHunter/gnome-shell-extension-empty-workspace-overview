@@ -1,0 +1,62 @@
+name: Release
+
+# Builds the extension zip from the tagged source in a Debian 13
+# container, attests its provenance and attaches it to the release.
+# Create the release (tag and notes) as usual, without attaching a
+# zip; this workflow provides the asset.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # upload the zip to the release
+      id-token: write # sign the provenance attestation
+      attestations: write # store the attestation
+    env:
+      ZIP: empty-workspace-overview@slipkhunter.github.io.zip
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check version-name matches the tag
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+          version = json.load(open("metadata.json"))["version-name"]
+          tag = os.environ["TAG"].removeprefix("v")
+          if version != tag:
+              sys.exit(f"version-name {version!r} does not match tag {tag!r}")
+          EOF
+
+      - name: Build the zip in Debian 13
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            debian:13 \
+            sh -euc '
+              apt-get update
+              apt-get install -y --no-install-recommends gnome-shell make
+              make build
+            '
+          sha256sum "$ZIP"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.ZIP }}
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$ZIP" --clobber
