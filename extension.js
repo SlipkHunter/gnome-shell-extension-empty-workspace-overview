@@ -1,4 +1,5 @@
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -42,7 +43,11 @@ export default class EmptyWorkspaceOverviewExtension extends Extension {
     }
 
     hasWindowsActive() {
-        return global.workspace_manager.get_active_workspace().list_windows().length > 0;
+        // Ignore desktop windows, such as the one Desktop Icons NG
+        // keeps over the desktop, or the workspace never looks empty.
+        return global.workspace_manager.get_active_workspace().list_windows().some(window =>
+            window.get_window_type() !== Meta.WindowType.DESKTOP &&
+            window.get_gtk_application_id() !== 'com.rastersoft.ding');
     }
 
     showOverviewAfterHibernation() {
