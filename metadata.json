@@ -1,10 +1,10 @@
 {
   "name": "Empty Workspace Overview",
-  "description": "Shows the Activities overview when the active workspace has no windows: when switching to an empty workspace, when the last window is closed, and optionally after hibernation. The overview is hidden again when a window is opened.\n\nFork of Overview When Empty by rliang, updated for GNOME Shell 45-49.",
+  "description": "Shows the Activities overview when the active workspace has no windows: when switching to an empty workspace, when the last window is closed, and optionally after hibernation. The overview is hidden again when a window is opened.\n\nFork of Overview When Empty by rliang, updated for GNOME Shell 45-50.",
   "uuid": "empty-workspace-overview@slipkhunter.github.io",
   "url": "https://github.com/SlipkHunter/gnome-shell-extension-empty-workspace-overview",
   "version-name": "1.1",
   "gettext-domain": "empty-workspace-overview@slipkhunter.github.io",
-  "shell-version": ["45", "46", "47", "48", "49"],
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
   "settings-schema": "org.gnome.shell.extensions.empty-workspace-overview"
 }

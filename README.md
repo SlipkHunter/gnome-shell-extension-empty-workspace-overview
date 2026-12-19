@@ -13,7 +13,7 @@ This is a fork of [Overview When Empty](https://github.com/rliang/gnome-shell-ex
 
 ## Requirements
 
-- GNOME Shell 45–49
+- GNOME Shell 45–50
 
 ## Installation
 
