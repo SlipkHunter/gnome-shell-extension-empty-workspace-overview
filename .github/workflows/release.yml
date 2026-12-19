@@ -1,21 +1,95 @@
 name: Release
 
-# Builds the extension zip from the tagged source in a Debian 13
-# container, attests its provenance and attaches it to the release.
+# Checks the extension against every supported GNOME version, builds
+# the zip from the tagged source in a Debian 13 container, attests its
+# provenance and attaches it to the release.
 # Create the release (tag and notes) as usual, without attaching a
 # zip; this workflow provides the asset.
 on:
+  push:
+    branches: [master]
   release:
     types: [published]
 
 permissions: {}
 
 concurrency:
-  group: release-${{ github.event.release.tag_name }}
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Check GNOME ${{ matrix.gnome }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Fedora ships one GNOME version per release, which gives
+          # each target its own Node, GJS and GLib for the checks.
+          - {gnome: 45, fedora: 39, ecma: 2023}
+          - {gnome: 46, fedora: 40, ecma: 2023}
+          - {gnome: 47, fedora: 41, ecma: 2024}
+          - {gnome: 48, fedora: 42, ecma: 2024}
+          - {gnome: 49, fedora: 43, ecma: 2025}
+          - {gnome: 50, fedora: 44, ecma: 2025}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check ESM syntax, lint and GSettings schema
+        env:
+          FEDORA: ${{ matrix.fedora }}
+          ECMA: ${{ matrix.ecma }}
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
+            -e ECMA \
+            "fedora:$FEDORA" \
+            sh -euc '
+              dnf install -y --setopt=install_weak_deps=False \
+                nodejs npm glib2 gjs
+              node --version
+              gjs --version
+              glib-compile-schemas --version
+
+              mkdir /tmp/check
+              cp extension.js prefs.js /tmp/check/
+              cp -r schemas /tmp/check/
+              cd /tmp/check
+
+              for file in extension.js prefs.js; do
+                cp "$file" "${file%.js}.mjs"
+                node --check "${file%.js}.mjs"
+              done
+
+              cat > eslint.config.mjs <<EOF
+          export default [{
+              files: ["extension.js", "prefs.js"],
+              languageOptions: {
+                  ecmaVersion: Number(process.env.ECMA),
+                  sourceType: "module",
+                  globals: {console: "readonly", global: "readonly"},
+              },
+              rules: {
+                  "no-constant-condition": "error",
+                  "no-dupe-keys": "error",
+                  "no-redeclare": "error",
+                  "no-undef": "error",
+                  "no-unreachable": "error",
+                  "no-unused-vars": "error",
+              },
+          }];
+          EOF
+              npx --yes eslint@9.39.5 extension.js prefs.js
+
+              glib-compile-schemas --strict --dry-run schemas/
+            '
+
   build:
+    if: github.event_name == 'release'
+    needs: check
     runs-on: ubuntu-24.04
     permissions:
       contents: write # upload the zip to the release
